@@ -8,7 +8,7 @@ async function hashPassword(password) {
         return hashedPassword;
 
     } catch (error) {
-        console.log("Error while hashing the password", error?.message)
+        throw new Error(`Error while hashing the password ${error?.message}`)
     }
 }
 
@@ -19,7 +19,7 @@ async function comparePassword(userPassword, dataBasePassword) {
         return isPasswordCorrect;
 
     } catch (error) {
-        console.log("Error while hashing the password", error?.message)
+         throw new Error(`Error while Comparing the Password,${error?.message}`)
     }
 }
 
