@@ -62,9 +62,9 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(404, false, "No user found from the provided details");
   }
 
-  const isPasswordMatch = await existingUser.comparePassword(password);
+  const isPasswordCorrect = await comparePassword(password, existingUser.password)
 
-  if (!isPasswordMatch) {
+  if (!isPasswordCorrect) {
     throw new ApiError(
       400,
       false,
@@ -76,6 +76,36 @@ const loginUser = asyncHandler(async (req, res) => {
     existingUser._id,
   );
 
-  
+  existingUser.refreshToken = refreshToken;
+
+  await existingUser.save({ validateBeforeSave: false });
+
+  const cookiesOptions = {
+    //!Prevents client-side JavaScript (document.cookie) from accessing the cookie (protects against XSS)
+    httpOnly: true,
+
+    //!Sends the cookie only over HTTPS (set to false on localhost if not using HTTPS)
+    secure: process.env.NODE_ENV === "production",
+
+    //!Controls cross-site cookie behavior to mitigate CSRF attacks:
+    //!'strict' -> only sent on same-site requests
+    //!'lax'    -> sent on same-site requests and top-level navigations
+    //!'none'   -> sent on cross-site requests (requires secure: true)
+    sameSite: "strict",
+
+    //! Cookie lifetime in milliseconds (e.g., 7 days) - match this with your refresh token's expiry
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+
+    //! Optional: Limits the cookie so it is only sent to your refresh route
+    path: "/api/auth/refresh",
+  };
+
+
+  return res
+    .status(200)
+    .cookie("refreshToken", refreshToken, cookiesOptions)
+    .cookie("accessToken", accessToken, cookiesOptions)
+    .json(new ApiResponse(200, existingUser, "User Logged in Successfully"))
+
 });
 export { registerUser, loginUser };

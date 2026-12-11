@@ -21,7 +21,6 @@ const userSchema = new Schema({
         type: String,
         required: [true, "This field is required"],
         trim: true,
-        select: false
     },
     isEmailVerified: {
         type: Boolean,
@@ -29,7 +28,6 @@ const userSchema = new Schema({
     },
     emailVerificationToken: {
         type: String,
-        select: false
     },
     emailVerificationTokenExpiry: {
         type: Date
@@ -42,14 +40,12 @@ const userSchema = new Schema({
     },
     forgetPasswordToken: {
         type: String,
-        select: false
     },
     forgetPasswordTokenExpiry: {
         type: Date,
     },
     refreshToken: {
         type: String,
-        select: false
     },
     instructorRequestStatus: {
         type: String,

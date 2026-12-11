@@ -16,7 +16,7 @@ const generateAccessAndRefreshToken = async function (userId) {
 
         return { refreshToken, accessToken };
     } catch (error) {
-        return res.status(500).json(ApiError(500, false, { error: error?.message || "Error while generating the Tokens" }))
+        throw new ApiError(500, false, { error: error?.message || "Error while generating the Tokens" })
     }
 }
 

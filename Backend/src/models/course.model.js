@@ -6,28 +6,36 @@ const courseSchema = new Schema({
         required: true,
         trim: true,
     },
+    courseUniqueName: {
+        type: String,
+        trim:true,
+        unique: true
+    },
     description: {
         type: String,
         trim: true,
+        required: true,
+
     },
     coursePrice: {
         type: Number,
-        default: 0
-    },
-    slug: {
-        type: String,
+        default: 0,
         required: true,
-        trim: true,
-        unique: true,
-        lowercase: true
+
     },
+    // slug: {
+    //     type: String,
+    //     required: true,
+    //     trim: true,
+    //     unique: true,
+    //     lowercase: true
+    // },
     instructor: {
         type: Schema.Types.ObjectId,
-        ref: "User"
+        ref: "User",
     },
     thumbnailUrl: {
         type: String,
-        required: true,
         trim: true
     },
     difficultyLevel: {
@@ -36,7 +44,8 @@ const courseSchema = new Schema({
         default: "beginner"
     },
     language: {
-        type: String
+        type: String,
+        required: true,
     },
     publishedAt: {
         type: Date
@@ -49,6 +58,9 @@ const courseSchema = new Schema({
         type: String,
         enum: ["draft", "pending", "published", "rejected"],
         default: "draft"
+    },
+    courseVerification: {
+        type: Boolean
     },
     rejectionReason: {
         type: String
