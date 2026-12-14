@@ -76,4 +76,5 @@ const getCourseByUniqueName = asyncHandler(async (req, res) => {
 
 })
 
+
 export { createCourse, getAllPublishedCourses, getCourseByUniqueName }
