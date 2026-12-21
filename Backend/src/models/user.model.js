@@ -34,8 +34,8 @@ const userSchema = new Schema({
     },
     role: {
         type: String,
-        enum: ["admin", "instructor", "student"],
-        default: "student",
+        enum: ["admin", "instructor", "student", "user"],
+        default: "user",
         index: true
     },
     forgetPasswordToken: {
@@ -49,8 +49,8 @@ const userSchema = new Schema({
     },
     instructorRequestStatus: {
         type: String,
-        enum: ["none", "pending", "approved", "rejected"],
-        default: "none",
+        enum: ["pending", "approved", "rejected"],
+        default: "pending",
         index: true
     },
     isActive: {

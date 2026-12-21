@@ -9,6 +9,9 @@ import authRouter from "./routes/user.route.js";
 //Course Routes
 import courseRouter from "./routes/course.route.js";
 
+//Instructor Routes
+import instructorRouter from "./routes/instructor.routes.js"
+
 dotenv.config({
     path: "./.env"
 });
@@ -33,6 +36,9 @@ app.use("/api/v1/user", authRouter);
 
 //Course Routes
 app.use("/api/v1/course", courseRouter);
+
+//Instructor Routes
+app.use("/api/v1/instructor", instructorRouter)
 
 connectDB().catch((error) => {
     console.log("Error while connecting to Data Base", error)

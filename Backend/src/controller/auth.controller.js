@@ -95,9 +95,6 @@ const loginUser = asyncHandler(async (req, res) => {
 
     //! Cookie lifetime in milliseconds (e.g., 7 days) - match this with your refresh token's expiry
     maxAge: 7 * 24 * 60 * 60 * 1000,
-
-    //! Optional: Limits the cookie so it is only sent to your refresh route
-    path: "/api/auth/refresh",
   };
 
 
