@@ -8,6 +8,11 @@ const instructorApplicationSchema = new Schema({
         required: true,
         index: true
     },
+    publishedCourseByInstructor: {
+        type: Schema.Types.ObjectId,
+        ref: "Course",
+        index: true
+    },
     bio: {
         type: String,
         required: true,

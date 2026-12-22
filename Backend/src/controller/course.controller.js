@@ -27,6 +27,8 @@ const createCourse = asyncHandler(async (req, res) => {
         coursePrice,
         language,
         courseUniqueName: courseName,
+        inatructor: req.user._id,
+        statusOfTheCourse: "draft",
     })
 
     if (!newlyCreatedCourse) {
@@ -76,5 +78,35 @@ const getCourseByUniqueName = asyncHandler(async (req, res) => {
 
 })
 
+const getCoursesByInstructor = asyncHandler(async (req, res) => {
+    const { instructorId } = req.params;
 
-export { createCourse, getAllPublishedCourses, getCourseByUniqueName }
+    console.log(`${instructorId}, this is from line number 82`)
+    if (!instructorId) {
+        throw new ApiError(404, "Sorry requested Instructor ID not found")
+    }
+
+    const instructorInfo = await Course.findById(instructorId);
+
+    if (!instructorInfo) {
+        throw new ApiError(404, "Sorry no Instructor found with the mentioned ID")
+    }
+
+    const course = await Course.find({
+        instructor: instructorId,
+        statusOfTheCourse: "published",
+    })
+
+    if (!course || course.length === 0) {
+        throw new ApiError(404, "No Published course found for this instructor");
+    }
+
+    return res
+        .status(200)
+        .json(
+            new ApiResponse(200, course, "Instructor fetched successfully")
+        );
+})
+
+
+export { createCourse, getAllPublishedCourses, getCourseByUniqueName, getCoursesByInstructor }

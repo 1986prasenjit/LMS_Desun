@@ -33,6 +33,7 @@ const courseSchema = new Schema({
     instructor: {
         type: Schema.Types.ObjectId,
         ref: "User",
+        required: true,
     },
     thumbnailUrl: {
         type: String,
