@@ -33,11 +33,6 @@ const instructorApplicationSchema = new Schema({
         required: true,
         trim: true,
     },
-    status: {
-        type: String,
-        enum: ["pending", "approved", "rejected"],
-        default: "pending",
-    },
     rejectionReason: {
         type: String,
         trim: true,

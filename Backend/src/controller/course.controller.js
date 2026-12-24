@@ -5,7 +5,13 @@ import { asyncHandler } from "../utils/asyncHandler.js";
 import { generateCourseUniqueID } from "../utils/courseUniqueID.js";
 
 const createCourse = asyncHandler(async (req, res) => {
+    const instructorId = req.user._id;
     const { title, description, coursePrice, language } = req.body;
+
+
+    console.log(`This is Instructor ID ${instructorId}`)
+
+
 
 
     if (!title || !description || !coursePrice || !language) {
@@ -27,9 +33,11 @@ const createCourse = asyncHandler(async (req, res) => {
         coursePrice,
         language,
         courseUniqueName: courseName,
-        inatructor: req.user._id,
+        instructor: instructorId,
         statusOfTheCourse: "draft",
     })
+
+    console.log(newlyCreatedCourse);
 
     if (!newlyCreatedCourse) {
         throw new ApiError(500, "Sorry, Internal Server error");
@@ -81,12 +89,17 @@ const getCourseByUniqueName = asyncHandler(async (req, res) => {
 const getCoursesByInstructor = asyncHandler(async (req, res) => {
     const { instructorId } = req.params;
 
-    console.log(`${instructorId}, this is from line number 82`)
     if (!instructorId) {
         throw new ApiError(404, "Sorry requested Instructor ID not found")
     }
+    
+    const instructorInfo = await Course.find({
+        instructor: instructorId,
+        statusOfTheCourse: "published",
+    });
+    console.log(instructorInfo)
 
-    const instructorInfo = await Course.findById(instructorId);
+
 
     if (!instructorInfo) {
         throw new ApiError(404, "Sorry no Instructor found with the mentioned ID")

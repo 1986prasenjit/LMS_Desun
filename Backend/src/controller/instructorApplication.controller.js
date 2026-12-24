@@ -17,7 +17,15 @@ const requestForIntructorApplication = asyncHandler(async (req, res) => {
     const requestdInstructorAlreadyExits = await InstructorApplication.exists({ user: req.user._id, status: "pending" });
 
     if (requestdInstructorAlreadyExits) {
-        throw new ApiError(409, "This requestd Instructor already exists");
+        return res
+            .status(409)
+            .json(
+                new ApiError(
+                    409,
+                    "Sorry, requested Instructor already exists",
+                    false
+                )
+            )
     }
 
     const instructorInfo = await User.findById(req.user._id);

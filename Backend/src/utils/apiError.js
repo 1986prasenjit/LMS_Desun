@@ -1,10 +1,10 @@
 class ApiError extends Error {
     constructor(
         statusCode,
-        success,
-        stack,
         message = "Something went wrong",
-        errors = []
+        success,
+        errors = [],
+        stack,
     ) {
         super(message)
         this.statusCode = statusCode;
@@ -20,9 +20,9 @@ class ApiError extends Error {
     }
     toJSON() {
         return {
-            success: this.success,
             statusCode: this.statusCode,
             message: this.message,
+            success: this.success,
             errors: this.errors,
         };
     }

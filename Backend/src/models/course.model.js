@@ -9,13 +9,11 @@ const courseSchema = new Schema({
     courseUniqueName: {
         type: String,
         trim:true,
-        unique: true
     },
     description: {
         type: String,
         trim: true,
         required: true,
-
     },
     coursePrice: {
         type: Number,
@@ -23,17 +21,9 @@ const courseSchema = new Schema({
         required: true,
 
     },
-    // slug: {
-    //     type: String,
-    //     required: true,
-    //     trim: true,
-    //     unique: true,
-    //     lowercase: true
-    // },
     instructor: {
         type: Schema.Types.ObjectId,
         ref: "User",
-        required: true,
     },
     thumbnailUrl: {
         type: String,
