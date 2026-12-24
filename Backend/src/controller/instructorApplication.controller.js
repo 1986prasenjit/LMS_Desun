@@ -5,60 +5,57 @@ import { ApiError } from "../utils/apiError.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiResponse } from "../utils/apiResponse.js";
 
-
-
 const requestForIntructorApplication = asyncHandler(async (req, res) => {
-    const { bio, expertise, experience, portfolioUrl } = req.body;
+  const { bio, expertise, experience, portfolioUrl } = req.body;
 
-    if (!bio || !expertise || !experience || !portfolioUrl) {
-        throw new ApiError(400, "All field are required to procced");
-    };
+  if (!bio || !expertise || !experience || !portfolioUrl) {
+    throw new ApiError(400, "All field are required to procced");
+  }
 
-    const requestdInstructorAlreadyExits = await InstructorApplication.exists({ user: req.user._id, status: "pending" });
+  const requestdInstructorAlreadyExits = await InstructorApplication.exists({
+    user: req.user._id,
+    status: "pending",
+  });
 
-    if (requestdInstructorAlreadyExits) {
-        return res
-            .status(409)
-            .json(
-                new ApiError(
-                    409,
-                    "Sorry, requested Instructor already exists",
-                    false
-                )
-            )
-    }
+  if (requestdInstructorAlreadyExits) {
+    return res
+      .status(409)
+      .json(
+        new ApiError(409, "Sorry, requested Instructor already exists", false),
+      );
+  }
 
-    const instructorInfo = await User.findById(req.user._id);
+  const instructorInfo = await User.findById(req.user._id);
 
-    const newInstructorApplication = await InstructorApplication.create({
-        user: instructorInfo,
-        bio,
-        expertise,
-        experience,
-        portfolioUrl
-    });
+  const newInstructorApplication = await InstructorApplication.create({
+    user: instructorInfo,
+    bio,
+    expertise,
+    experience,
+    portfolioUrl,
+  });
 
-    if (!newInstructorApplication) {
-        throw new ApiError(500, "Internal Server Error");
-    };
+  if (!newInstructorApplication) {
+    throw new ApiError(500, "Internal Server Error");
+  }
 
-    const transporter = nodemailer.createTransport({
-        host: process.env.MAILTRAP_HOST,
-        port: process.env.MAILTRAP_PORT,
-        secure: false,
-        auth: {
-            user: process.env.MAILTRAP_USERNAME,
-            pass: process.env.MAILTRAP_PASSWORD,
-        },
-    });
+  const transporter = nodemailer.createTransport({
+    host: process.env.MAILTRAP_HOST,
+    port: process.env.MAILTRAP_PORT,
+    secure: false,
+    auth: {
+      user: process.env.MAILTRAP_USERNAME,
+      pass: process.env.MAILTRAP_PASSWORD,
+    },
+  });
 
-    const emailOption = {
-        form: instructorInfo.email,
-        to: process.env.MAILTRAP_SENDEMAIL,
-        replyto: instructorInfo.email,
-        subject: "New Instructor Role Application",
+  const emailOption = {
+    form: instructorInfo.email,
+    to: process.env.MAILTRAP_SENDEMAIL,
+    replyto: instructorInfo.email,
+    subject: "New Instructor Role Application",
 
-        text: `
+    text: `
             Hello Admin,
 
             A new instructor application has been submitted and this is 
@@ -81,64 +78,71 @@ const requestForIntructorApplication = asyncHandler(async (req, res) => {
             Best Regards,
             Instructor Application System
       `,
-    };
+  };
 
-    await transporter.sendMail(emailOption);
+  await transporter.sendMail(emailOption);
 
-    return res.status(200).json(new ApiResponse(200, newInstructorApplication, "Appication Submited Successfully"))
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(
+        200,
+        newInstructorApplication,
+        "Appication Submited Successfully",
+      ),
+    );
 });
 
 const roleApprovedByAdmin = asyncHandler(async (req, res) => {
-    const { userId } = req.params;
+  const { userId } = req.params;
 
-    if (!userId) {
-        throw new ApiError(400, "Sorry Invalid user-id")
-    }
+  if (!userId) {
+    throw new ApiError(400, "Sorry Invalid user-id");
+  }
 
-    const requestedUser = await User.findById(userId);
+  const requestedUser = await User.findById(userId);
 
-    if (!requestedUser) {
-        throw new ApiError(400, "Sorry User Info is not valid")
-    }
+  if (!requestedUser) {
+    throw new ApiError(400, "Sorry User Info is not valid");
+  }
 
-    requestedUser.role = "instructor";
+  requestedUser.role = "instructor";
 
-    requestedUser.instructorRequestStatus = "approved";
+  requestedUser.instructorRequestStatus = "approved";
 
-    await requestedUser.save({ validateBeforeSave: false });
+  await requestedUser.save({ validateBeforeSave: false });
 
-    res.status(200).json(new ApiResponse(200, requestedUser, "Rejected Email"));
-
-})
+  res.status(200).json(new ApiResponse(200, requestedUser, "Rejected Email"));
+});
 
 const roleRejectedByAdmin = asyncHandler(async (req, res) => {
-    const { userId } = req.params;
+  const { userId } = req.params;
 
-    if (!userId) {
-        throw new ApiError(400, "Sorry Invalid user-id")
-    }
+  if (!userId) {
+    throw new ApiError(400, "Sorry Invalid user-id");
+  }
 
-    const requestedUser = await User.findById(userId);
+  const requestedUser = await User.findById(userId);
 
-    if (!requestedUser) {
-        throw new ApiError(400, "Sorry User Info is not valid")
-    }
+  if (!requestedUser) {
+    throw new ApiError(400, "Sorry User Info is not valid");
+  }
 
-    const transporter = nodemailer.createTransport({
-        host: process.env.MAILTRAP_HOST,
-        port: process.env.MAILTRAP_PORT,
-        secure: false,
-        auth: {
-            user: process.env.MAILTRAP_USERNAME,
-            pass: process.env.MAILTRAP_PASSWORD,
-        },
-    });
-    const emailOption = {
-        form: process.env.MAILTRAP_SENDEMAIL,
-        to: requestedUser.email,
-        subject: "Rejection your instructor application",
+  const transporter = nodemailer.createTransport({
+    host: process.env.MAILTRAP_HOST,
+    port: process.env.MAILTRAP_PORT,
+    secure: false,
+    auth: {
+      user: process.env.MAILTRAP_USERNAME,
+      pass: process.env.MAILTRAP_PASSWORD,
+    },
+  });
+  const emailOption = {
+    form: process.env.MAILTRAP_SENDEMAIL,
+    to: requestedUser.email,
+    subject: "Rejection your instructor application",
 
-        text: `
+    text: `
             Hello ${requestedUser.userName},
 
             Your instructor application has been rejected.Unfortunately your profile is not match for this.
@@ -152,21 +156,29 @@ const roleRejectedByAdmin = asyncHandler(async (req, res) => {
             Best Regards,
             Admin
       `,
-    };
+  };
 
-    await transporter.sendMail(emailOption);
+  await transporter.sendMail(emailOption);
 
-    res.status(200).json(new ApiResponse(200, requestedUser, "Rejected Email"));
-
-})
+  res.status(200).json(new ApiResponse(200, requestedUser, "Rejected Email"));
+});
 
 const getAllInstructorApplications = asyncHandler(async (req, res) => {
-    const AllProfiles = await User.find({
-        instructorRequestStatus: "pending"
-    });
+  const AllProfiles = await User.find({
+    instructorRequestStatus: "pending",
+  });
 
-    return res
-        .status(200)
-        .json(new ApiResponse(200, AllProfiles, "All Profiles fetched successfully"))
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, AllProfiles, "All Profiles fetched successfully"),
+    );
 });
-export { requestForIntructorApplication, getAllInstructorApplications, roleApprovedByAdmin, roleRejectedByAdmin };
+
+
+export {
+  requestForIntructorApplication,
+  getAllInstructorApplications,
+  roleApprovedByAdmin,
+  roleRejectedByAdmin,
+};

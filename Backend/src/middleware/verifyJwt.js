@@ -8,29 +8,52 @@ async function verifyJwt(req, res, next) {
       req.cookies?.accessToken ||
       req.header("Authorization")?.replace("Bearer ", "");
 
-    console.log(accessToken)
+    console.log(accessToken);
 
     if (!accessToken) {
       throw new ApiError(400, "Invalid User Info");
     }
 
-    const decodedToken = jwt.verify(accessToken, process.env.ACCESSTOKEN_SECRET);
+    const decodedToken = jwt.verify(
+      accessToken,
+      process.env.ACCESSTOKEN_SECRET,
+    );
 
     const user = await User.findById(decodedToken.id);
 
     if (!user) {
-      throw new ApiError(400, "Sorry No user find with the particular Id")
+      throw new ApiError(400, "Sorry No user find with the particular Id");
     }
 
     req.user = user;
 
     next();
   } catch (error) {
-    next(new ApiError(400, "Sorry Invalid User Info or Invalid token ", error?.message))
+    next(
+      new ApiError(
+        400,
+        "Sorry Invalid User Info or Invalid token ",
+        error?.message,
+      ),
+    );
   }
 }
 
-async function checkRole(req, res, next) {
+async function checkRoleForInstructor(req, res, next) {
+  try {
+    const { user } = req;
+
+    if (user.role === "instructor") {
+      next();
+    } else {
+      throw new ApiError(403, "Unauthorized User");
+    }
+  } catch (error) {
+    next(error);
+  }
+}
+
+async function checkRoleForAdmin(req, res, next) {
   try {
     const { user } = req;
 
@@ -44,4 +67,4 @@ async function checkRole(req, res, next) {
   }
 }
 
-export { verifyJwt, checkRole };
+export { verifyJwt, checkRoleForInstructor, checkRoleForAdmin };
