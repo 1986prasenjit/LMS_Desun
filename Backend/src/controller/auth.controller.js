@@ -62,7 +62,10 @@ const loginUser = asyncHandler(async (req, res) => {
     throw new ApiError(404, false, "No user found from the provided details");
   }
 
-  const isPasswordCorrect = await comparePassword(password, existingUser.password)
+  const isPasswordCorrect = await comparePassword(
+    password,
+    existingUser.password,
+  );
 
   if (!isPasswordCorrect) {
     throw new ApiError(
@@ -97,12 +100,38 @@ const loginUser = asyncHandler(async (req, res) => {
     maxAge: 7 * 24 * 60 * 60 * 1000,
   };
 
-
   return res
     .status(200)
     .cookie("refreshToken", refreshToken, cookiesOptions)
     .cookie("accessToken", accessToken, cookiesOptions)
-    .json(new ApiResponse(200, existingUser, "User Logged in Successfully"))
-
+    .json(new ApiResponse(200, existingUser, "User Logged in Successfully"));
 });
-export { registerUser, loginUser };
+
+const logoutUser = asyncHandler(async (req, res) => {
+  await User.findByIdAndUpdate(
+    req.user._id,
+    {
+      $unset: {
+        accessToken: "",
+        refreshToken: "",
+      },
+    },
+    {
+      runValidators: true,
+    },
+  );
+
+  const cookiesOptions = {
+    httpOnly: true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "strict",
+  };
+
+  return res
+    .status(200)
+    .clearCookie("accessToken", cookiesOptions)
+    .clearCookie("refreshToken", cookiesOptions)
+    .json(new ApiResponse(200, {}, "User Logged Out Successfully"));
+});
+
+export { registerUser, loginUser, logoutUser };
